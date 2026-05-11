@@ -1,0 +1,10 @@
+[project]
+name = "customer-owned-content-engine"
+version = "0.1.0"
+description = "Forkable starter kit for an AI-assisted AEO/GEO/SEO blog content engine."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+
+[tool.setuptools]
+packages = ["engine"]

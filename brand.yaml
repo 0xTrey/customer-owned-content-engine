@@ -1,0 +1,22 @@
+brand:
+  name: ExampleCo
+  category: B2B software
+  audience: B2B marketing and revenue teams
+  voice:
+    - direct
+    - useful
+    - specific
+    - low-hype
+  approved_terms:
+    - AI-assisted workflows
+    - answer-first content
+    - search visibility
+    - content engine
+  forbidden_terms:
+    - revolutionary
+    - cutting-edge
+    - game-changing
+    - fully autonomous
+  proof_points:
+    - Replace this with approved customer proof
+    - Replace this with approved product proof
