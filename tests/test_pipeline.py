@@ -86,6 +86,32 @@ brand:
             self.assertFalse(result["quality"]["passed"])
             self.assertTrue(any("forbidden term" in item.lower() for item in result["quality"]["issues"]))
 
+    def test_json_ld_escapes_script_terminators_from_content(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "content").mkdir()
+            (repo / "content" / "topics.yaml").write_text(
+                """
+topics:
+  - title: </script><script>alert(1)</script>
+    primary_keyword: </script><script>alert(2)</script>
+    audience: buyers
+    status: pending
+""".strip(),
+                encoding="utf-8",
+            )
+            (repo / "brand.yaml").write_text(
+                "brand:\n  name: </script><script>alert(3)</script>\n",
+                encoding="utf-8",
+            )
+
+            result = run_pipeline(repo)
+            article = repo / "site" / "published" / "script-script-alert-1-script.html"
+            self.assertTrue(result["quality"]["passed"])
+            rendered = article.read_text(encoding="utf-8")
+            self.assertNotIn("</script><script>", rendered)
+            self.assertIn("\\u003c/script\\u003e", rendered)
+
 
 if __name__ == "__main__":
     unittest.main()
