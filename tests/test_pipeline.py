@@ -112,6 +112,18 @@ topics:
             self.assertNotIn("</script><script>", rendered)
             self.assertIn("\\u003c/script\\u003e", rendered)
 
+    def test_topic_slug_cannot_escape_published_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "content").mkdir()
+            (repo / "content" / "topics.yaml").write_text(
+                "topics:\n  - title: Example\n    slug: ../dist/attacker\n    status: pending\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "Topic slug"):
+                run_pipeline(repo)
+            self.assertFalse((repo / "site" / "dist" / "attacker.html").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

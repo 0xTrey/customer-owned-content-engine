@@ -88,7 +88,7 @@ def load_next_topic(repo: Path) -> Topic:
     t = pending[0]
     return Topic(
         title=t["title"],
-        slug=t.get("slug") or _slugify(t["title"]),
+        slug=_validate_slug(t.get("slug") or _slugify(t["title"])),
         primary_keyword=t.get("primary_keyword") or t["title"],
         audience=t.get("audience", "buyers"),
         intent=t.get("intent", "educational"),
@@ -99,6 +99,12 @@ def load_next_topic(repo: Path) -> Topic:
 def _slugify(text: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
     return slug or "article"
+
+
+def _validate_slug(slug: str) -> str:
+    if len(slug) > 128 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", slug):
+        raise ValueError("Topic slug must contain only letters, digits, hyphens, or underscores")
+    return slug
 
 
 def generate_article(topic: Topic, brand: dict[str, Any]) -> dict[str, str]:
